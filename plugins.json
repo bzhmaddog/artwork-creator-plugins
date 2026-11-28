@@ -741,8 +741,38 @@
       "homepage": "https://github.com/bzhmaddog/artwork-creator-plugins/tree/main/plugins/swap-channels",
       "license": "MIT",
       "kind": "python",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": [
+        {
+          "version": "1.2.0",
+          "released": "2026-11-28",
+          "min_app": "0.22.0",
+          "engines": {
+            "app": ">=0.22.0",
+            "sdk": ">=0.7.0"
+          },
+          "compatible_from": "1.0.0",
+          "effects": [
+            "Swap channels"
+          ],
+          "changes": "Leaves a shape's stroke and a text's outline out",
+          "texts": {
+            "en-GB": {
+              "Swap two color channels of an image": "Swap two colour channels of an image"
+            },
+            "fr-FR": {
+              "Swap channels": "Échanger les canaux",
+              "Swap two color channels of an image": "Échange deux canaux de couleur d'une image"
+            }
+          },
+          "files": {
+            "any": {
+              "url": "https://github.com/bzhmaddog/artwork-creator-plugins/releases/download/swap-channels-1.2.0/swap_channels.py",
+              "sha256": "07e1e3e7027229e13e9e582ce1e9cb894ce457ebfa31ec3dc4cc7b7cefb980f5",
+              "size": 2465
+            }
+          }
+        },
         {
           "version": "1.1.0",
           "released": "2026-11-28",
