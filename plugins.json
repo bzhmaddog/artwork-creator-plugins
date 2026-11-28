@@ -127,8 +127,41 @@
       "homepage": "https://github.com/bzhmaddog/artwork-creator-plugins/tree/main/plugins/film-grain",
       "license": "MIT",
       "kind": "python",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": [
+        {
+          "version": "1.2.0",
+          "released": "2026-11-28",
+          "min_app": "0.22.0",
+          "engines": {
+            "app": ">=0.22.0",
+            "sdk": ">=0.7.0"
+          },
+          "compatible_from": "1.0.0",
+          "effects": [
+            "Film grain"
+          ],
+          "changes": "Leaves a shape's stroke and a text's outline out",
+          "dependencies": [
+            "numpy>=1.26"
+          ],
+          "texts": {
+            "en-GB": {
+              "Film grain effect: random noise, monochrome or color": "Film grain effect: random noise, monochrome or colour"
+            },
+            "fr-FR": {
+              "Film grain": "Grain argentique",
+              "Film grain effect: random noise, monochrome or color": "Effet de grain argentique : bruit aléatoire, monochrome ou en couleur"
+            }
+          },
+          "files": {
+            "any": {
+              "url": "https://github.com/bzhmaddog/artwork-creator-plugins/releases/download/film-grain-1.2.0/film_grain.py",
+              "sha256": "9faf717e8804bdf865b357d82627a253267929dcd956e977cb4288acf78e6546",
+              "size": 4137
+            }
+          }
+        },
         {
           "version": "1.1.0",
           "released": "2026-11-28",
