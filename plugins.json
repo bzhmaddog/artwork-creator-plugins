@@ -217,8 +217,40 @@
       "homepage": "https://github.com/bzhmaddog/artwork-creator-plugins/tree/main/plugins/halftone",
       "license": "MIT",
       "kind": "library",
-      "latest": "1.3.0",
+      "latest": "1.4.0",
       "versions": [
+        {
+          "version": "1.4.0",
+          "released": "2026-11-28",
+          "abi": 4,
+          "effects": [
+            "Halftone"
+          ],
+          "generators": [
+            "Dot grid"
+          ],
+          "changes": "Leaves a shape's stroke and a text's outline out",
+          "texts": {
+            "fr-FR": {
+              "Halftone": "Demi-teintes",
+              "Halftone dots effect and dot grid generator": "Effet de demi-teintes et générateur de grille de points",
+              "Dot grid": "Grille de points"
+            }
+          },
+          "files": {
+            "linux-x86_64": {
+              "url": "https://github.com/bzhmaddog/artwork-creator-plugins/releases/download/halftone-1.4.0/libhalftone.so",
+              "sha256": "2d900e2f53b79bbf1cc2b17be404678c0a893f3e80b97fbcb9f889095eb94555",
+              "size": 628344
+            },
+            "windows-x86_64": {
+              "url": "https://github.com/bzhmaddog/artwork-creator-plugins/releases/download/halftone-1.4.0/halftone.dll",
+              "sha256": "1043e4d49a7c0935a07f2267c53ba73afcc2aad1e9914f52afd42aa1d248c7f6",
+              "size": 391168
+            }
+          },
+          "compatible_from": "0.1.0"
+        },
         {
           "version": "1.3.0",
           "released": "2026-11-28",
