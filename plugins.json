@@ -495,8 +495,38 @@
       "homepage": "https://github.com/bzhmaddog/artwork-creator-plugins/tree/main/plugins/posterize",
       "license": "MIT",
       "kind": "python",
-      "latest": "2.0.0",
+      "latest": "2.1.0",
       "versions": [
+        {
+          "version": "2.1.0",
+          "released": "2026-11-28",
+          "min_app": "0.22.0",
+          "engines": {
+            "app": ">=0.22.0",
+            "sdk": ">=0.7.0"
+          },
+          "compatible_from": "2.0.0",
+          "effects": [
+            "Posterize"
+          ],
+          "changes": "Leaves a shape's stroke and a text's outline out",
+          "texts": {
+            "en-GB": {
+              "Reduce each color channel to a few levels": "Reduce each colour channel to a few levels"
+            },
+            "fr-FR": {
+              "Posterize": "Postériser",
+              "Reduce each color channel to a few levels": "Réduit chaque canal de couleur à quelques niveaux"
+            }
+          },
+          "files": {
+            "any": {
+              "url": "https://github.com/bzhmaddog/artwork-creator-plugins/releases/download/posterize-2.1.0/posterize.py",
+              "sha256": "cb065da8686a4d71b7163927311b4d723fe9be5e9c16971b3f6ea3a71cb062b1",
+              "size": 2228
+            }
+          }
+        },
         {
           "version": "2.0.0",
           "released": "2026-11-28",
