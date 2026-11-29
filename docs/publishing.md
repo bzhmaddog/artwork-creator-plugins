@@ -99,8 +99,8 @@ On GitHub, once, in the repository's settings:
 1. Create `plugins/<id>/`. The folder name is the plugin's id and the first part of its
    release tags: lowercase letters, digits and dashes.
 2. Add the code:
-   - **Rust**: a crate with `crate-type = ["cdylib"]` and the SDK at an app release tag,
-     `artwork-plugin-sdk = { git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "v0.17.0" }`
+   - **Rust**: a crate with `crate-type = ["cdylib"]` and the SDK at an SDK release tag,
+     `artwork-plugin-sdk = { git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "sdk-v0.7.0" }`
      (the latest, unless the plugin must keep working with older apps). Add
      `"plugins/<id>"` to `members` in the top `Cargo.toml` (CI fails if you forget).
    - **Python**: one script. If it needs packages from PyPI, list them in a PEP 723 block
@@ -344,7 +344,8 @@ has the file can still check it.
 
 ## Moving to a newer app or SDK
 
-Each Rust plugin builds against the SDK at the app tag in its own `Cargo.toml`, so
+Each Rust plugin builds against the SDK at the tag in its own `Cargo.toml`: an SDK
+release, `sdk-vX.Y.Z`, which the app's repository makes apart from the app's releases. So
 plugins move to a newer SDK one at a time: one whose code a new SDK breaks stays on its
 tag until it's ported, and one that must keep working with older apps can stay on an
 older SDK. `Cargo.lock` holds each SDK the workspace uses, and the release reads the ABI
@@ -378,9 +379,10 @@ local SDK may have another version than the tag's, but no dependency the tag's S
 (Cargo refuses the override then). The commit hook still checks that the staged
 `Cargo.lock` takes the SDK from GitHub.
 
-Until the app releases the SDK, CI needs it from GitHub too: point the plugin at a pushed
-commit of the app, `rev = "<commit>"` in place of `tag`, and move it to the release
-tag before releasing the plugin.
+CI needs the SDK from GitHub: once the SDK change is merged in the app's repository,
+release the SDK alone there (an `sdk-vX.Y.Z` tag, see "Releasing the plugin SDK alone" in
+its docs/releasing.md) and point the plugin at it; no app release is needed. A plugin
+built for a new ABI version is still offered only to apps that load it.
 
 A Python plugin runs with the SDK of the app it's installed in, the only one there. It
 moves by raising its `engines.sdk` (and `engines.app`, see
