@@ -25,6 +25,8 @@ A release is a tag <folder>-<version>; the Release workflow uses these commands:
   check-lock [FILE]    fail if Cargo.lock (FILE, - for stdin) takes the plugin SDK from
                        anywhere but GitHub, as a [patch] of it writes (the commit hook)
   version PLUGIN       print a plugin's version (make tag)
+  offered PLUGIN       fail if no released app (apps.json) meets the plugin's engines, so
+                       a release would be offered to no one yet (make tag)
   dependencies         print the Python plugins' dependencies, one per line (pip install)
 
 serve.py, next to this file, uses this module for make serve.
@@ -37,6 +39,7 @@ import ast
 import datetime
 import hashlib
 import json
+import operator
 import re
 import subprocess
 import sys
@@ -66,8 +69,13 @@ PLUGIN_FIELDS = ("id", "name", "description", "author", "homepage", "license", "
 VERSION_FIELDS = ("engines", "compatible_from", "effects", "generators")
 # What a plugin provides, as lists of display names (the names the code returns).
 PROVIDES = ("effects", "generators")
-# The plugin SDK's crate, which the Rust plugins take from the app's repository.
+# The plugin SDK's crate, which the Rust plugins take from the app's repository at an SDK
+# release tag.
 SDK_PACKAGE = "artwork-plugin-sdk"
+SDK_TAG_RE = re.compile(r"^sdk-v\d+\.\d+\.\d+$")
+# The app releases, with the SDK each ships, as the Pages workflow publishes them
+# (scripts/app_versions.py), newest first.
+PUBLISHED_APPS = "https://bzhmaddog.github.io/artwork-creator-plugins/apps.json"
 PEP723_RE = re.compile(r"(?m)^# /// script\s*$\s(?P<content>(^#(| .*)$\s)+)^# ///$")
 
 
@@ -134,6 +142,12 @@ def requirement(text):
             raise Error(f"{text!r} is not a version requirement: >=, >, <=, < or = before X.Y.Z, joined by commas")
         clauses.append((c[1], c[2]))
     return clauses
+
+
+def meets(version, text):
+    """Whether version (X.Y.Z) meets the requirement text (see requirement)."""
+    ops = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "=": operator.eq}
+    return all(ops[op](semver(version), semver(v)) for op, v in requirement(text))
 
 
 def lower_bound(text):
@@ -511,10 +525,15 @@ def sdk_abi(package, locked=True):
 
 def sdk_dependency_errors(cargo_toml, where):
     """Problems with how the Rust plugin's Cargo.toml (its text) takes the plugin SDK: from
-    the app's repository on GitHub, as CI and the releases have only this one."""
+    the app's repository on GitHub, as CI and the releases have only this one, at an SDK
+    release tag (sdk-vX.Y.Z)."""
     dep = tomllib.loads(cargo_toml).get("dependencies", {}).get(SDK_PACKAGE)
-    if dep is None or (isinstance(dep, dict) and "git" in dep):
+    if dep is None:
         return []
+    if isinstance(dep, dict) and "git" in dep:
+        if SDK_TAG_RE.match(str(dep.get("tag", ""))):
+            return []
+        return [f'{where}: {SDK_PACKAGE} must be at an SDK release tag, tag = "sdk-vX.Y.Z" (no rev, branch, app tag)']
     return [
         f"{where}: {SDK_PACKAGE} must come from the app's repository (git and tag), as CI has only "
         "this one; make sdk-local builds against a local SDK"
@@ -738,6 +757,33 @@ def cmd_dependencies(args):
         print(d)
 
 
+def unoffered(m, apps):
+    """Why no app of apps (the entries of apps.json) is offered a version with manifest m's
+    engines, or None when one is. A library's ABI version isn't checked."""
+    engines = m.get("engines") or {}
+    for app in apps:
+        if "app" in engines and not meets(app["version"], engines["app"]):
+            continue
+        if "sdk" in engines and not meets(app["sdk"], engines["sdk"]):
+            continue
+        return None
+    newest = f" (the newest is {apps[0]['version']}, with SDK {apps[0]['sdk']})" if apps else ""
+    return f"no released app meets its engines {json.dumps(engines)}{newest}"
+
+
+def cmd_offered(args):
+    m = load_plugin(PLUGINS / args.plugin)
+    try:
+        with urllib.request.urlopen(PUBLISHED_APPS, timeout=30) as r:
+            apps = json.load(r)["apps"]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"::warning::released apps not read from {PUBLISHED_APPS} ({e}): not checked", file=sys.stderr)
+        return
+    reason = unoffered(m, apps)
+    if reason:
+        raise Error(f"{args.plugin}: {reason}: released now, it would be offered to no app yet")
+
+
 def cmd_version(args):
     print(load_plugin(PLUGINS / args.plugin)["version"])
 
@@ -881,6 +927,9 @@ def main():
     s = sub.add_parser("version")
     s.add_argument("plugin")
     s.set_defaults(fn=cmd_version)
+    s = sub.add_parser("offered")
+    s.add_argument("plugin")
+    s.set_defaults(fn=cmd_offered)
     s = sub.add_parser("validate")
     s.set_defaults(fn=cmd_validate)
     s = sub.add_parser("check-lock")

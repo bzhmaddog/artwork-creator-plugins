@@ -7,8 +7,8 @@ import importlib.util
 import json
 import unittest
 
-from tests.plugin_testing import load_plugin
-from tests.repo import ROOT
+from tests.plugin_testing import load_plugin, local_sdk, sdk_for
+from tests.repo import ROOT, plugin_index
 
 PLUGINS = ROOT / "plugins"
 
@@ -52,6 +52,15 @@ class PluginsTest(unittest.TestCase):
     def test_every_python_plugin_has_tests(self):
         for folder, _ in python_plugins():
             self.assertTrue(list(folder.glob("test_*.py")), f"plugins/{folder.name} has no test_*.py")
+
+    def test_each_runs_against_the_oldest_sdk_it_allows(self):
+        # Unless make sdk-local points the tests at a local app's SDK.
+        if local_sdk() is not None:
+            self.skipTest("make sdk-local: the local app's SDK")
+        for folder, m in python_plugins():
+            with self.subTest(plugin=folder.name):
+                sdk = sdk_for(folder / m["script"])
+                self.assertEqual(sdk.__version__, plugin_index.lower_bound(m["engines"]["sdk"]))
 
     def test_ids_are_unique(self):
         ids = []

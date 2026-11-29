@@ -752,9 +752,19 @@ class ValidateTest(RepoTestCase):
         base = cargo.read_text(encoding="utf-8")
         cargo.write_text(base + '\n[dependencies]\nartwork-plugin-sdk = { path = "../sdk" }\n', encoding="utf-8")
         self.assert_problem("plugins/rusty/Cargo.toml: artwork-plugin-sdk must come from the app's repository")
-        git = '{ git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "v0.19.0" }'
+        git = '{ git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "sdk-v0.7.0" }'
         cargo.write_text(base + f"\n[dependencies]\nartwork-plugin-sdk = {git}\n", encoding="utf-8")
         self.assertEqual(self.problems(), [])
+
+    def test_sdk_at_an_sdk_tag(self):
+        cargo = self.root / "plugins" / "rusty" / "Cargo.toml"
+        base = cargo.read_text(encoding="utf-8")
+        repo = 'git = "https://github.com/bzhmaddog/artwork-creator-app"'
+        for at in ('tag = "v0.19.0"', 'rev = "f83dd09"', 'branch = "main"', ""):
+            with self.subTest(at=at):
+                dep = "{ " + ", ".join(x for x in (repo, at) if x) + " }"
+                cargo.write_text(base + f"\n[dependencies]\nartwork-plugin-sdk = {dep}\n", encoding="utf-8")
+                self.assert_problem("artwork-plugin-sdk must be at an SDK release tag")
 
     def test_format(self):
         self.write("plugins.json", json.dumps({"format": 2, "plugins": []}))
@@ -995,3 +1005,54 @@ class CommandLineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+APPS = [
+    {"version": "0.22.0", "sdk": "0.7.0", "abi": [1, 4]},
+    {"version": "0.21.0", "sdk": "0.6.0", "abi": [1, 3]},
+]
+
+
+class OfferedTest(RepoTestCase):
+    def test_meets(self):
+        self.assertTrue(pi.meets("0.7.0", ">=0.7.0"))
+        self.assertTrue(pi.meets("0.7.1", ">=0.7.0, <0.8.0"))
+        self.assertFalse(pi.meets("0.8.0", ">=0.7.0, <0.8.0"))
+        self.assertFalse(pi.meets("0.6.9", ">0.6.9"))
+        self.assertTrue(pi.meets("1.0.0", "=1.0.0"))
+
+    def test_unoffered(self):
+        m = pi.load_plugin(self.add_python(engines={"sdk": ">=0.7.0", "app": ">=0.22.0"}))
+        self.assertIsNone(pi.unoffered(m, APPS))
+        m = pi.load_plugin(self.add_python(engines={"sdk": ">=0.8.0", "app": ">=0.22.0"}))
+        self.assertIn("no released app meets", pi.unoffered(m, APPS))
+        self.assertIn("the newest is 0.22.0, with SDK 0.7.0", pi.unoffered(m, APPS))
+        m = pi.load_plugin(self.add_python(engines={"sdk": ">=0.6.0", "app": ">=0.23.0"}))
+        self.assertIsNotNone(pi.unoffered(m, APPS))
+        self.assertIsNotNone(pi.unoffered(m, []))
+        # A library without engines: its ABI isn't checked.
+        self.add_rust()
+        self.assertIsNone(pi.unoffered(pi.load_plugin(self.root / "plugins" / "rusty"), APPS))
+
+    def offered(self, plugin, response):
+        with mock.patch.object(pi.urllib.request, "urlopen", response):
+            pi.cmd_offered(args(plugin=plugin))
+
+    def test_command(self):
+        self.add_python(engines={"sdk": ">=0.8.0", "app": ">=0.22.0"})
+        answer = lambda url, timeout: io.BytesIO(json.dumps({"apps": APPS}).encode())  # noqa: E731
+        with self.assertRaisesRegex(pi.Error, "offered to no app yet"):
+            self.offered("demo", answer)
+        self.add_python(engines={"sdk": ">=0.7.0", "app": ">=0.22.0"})
+        self.offered("demo", answer)
+
+    def test_unreadable_apps_only_warn(self):
+        self.add_python(engines={"sdk": ">=0.8.0", "app": ">=0.22.0"})
+
+        def fail(url, timeout):
+            raise OSError("offline")
+
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.offered("demo", fail)
+        self.assertIn("not checked", err.getvalue())

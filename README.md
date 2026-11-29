@@ -70,8 +70,9 @@ repository, leaves `plugins/` out of it (`sonar.cpd.exclusions` in `sonar-projec
 
 **Tests**: `make test` runs them all. The Rust plugins' tests are in their crates
 (`make test-rust`, i.e. `cargo test`). A Python plugin's are next to its script
-(`plugins/<plugin>/test_*.py`), run against a small stand-in for `artwork_plugin_sdk` when the
-real SDK isn't installed; the release ships the script only. `tests/` holds the tests of
+(`plugins/<plugin>/test_*.py`), run against the real `artwork_plugin_sdk`: the oldest SDK the
+plugin's `engines.sdk` allows, downloaded once from its `sdk-vX.Y.Z` tag into `.local/python-sdk/`
+(the local app's after `make sdk-local`); the release ships the script only. `tests/` holds the tests of
 `scripts/`, run against a throwaway repository, the helpers the plugins' tests share, and
 `test_plugins.py`, which brings the plugins' tests into `make test-python` and checks that
 every Python plugin has some. They need only the standard library, plus each Python

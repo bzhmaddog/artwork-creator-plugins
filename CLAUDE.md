@@ -26,11 +26,14 @@ docs/publishing.md describe everything in detail; the rules that matter most:
   `export_plugin!` (Rust: `version: env!("CARGO_PKG_VERSION")`). Changing `name`,
   `description` or the other details copied into the index takes a version bump and a release.
 - **Python plugins**: dependencies in the script's own PEP 723 block; tests next to the
-  script (`plugins/<id>/test_*.py`), every Python plugin must have some. The tests in
+  script (`plugins/<id>/test_*.py`), every Python plugin must have some; they run against
+  the real Python SDK at the `sdk-vX.Y.Z` tag of the lowest `engines.sdk` (the local app's
+  after `make sdk-local`). The tests in
   `tests/` use only the standard library.
 - **Releasing**: bump the version, commit, push, then `make release PLUGIN=<id> MSG="..."`
   (`make tag`, which runs `make validate` first as the Release workflow does before
-  building, then the tag's push; ask before running it). One tag per push: GitHub starts
+  building, and refuses when no released app meets the plugin's `engines` unless
+  `UNRELEASED=1`; then the tag's push; ask before running it). One tag per push: GitHub starts
   no workflow for a push of more than three. The workflow opens an "Index <id>-<version>" PR.
 - **The plugin page's app versions** (`apps.json`) come from the app's release tags: the
   Pages workflow makes them daily with `scripts/app_versions.py`; nothing to add by hand.
