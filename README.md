@@ -1,4 +1,10 @@
 # artwork-creator-plugins
+
+[![CI](https://github.com/bzhmaddog/artwork-creator-plugins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bzhmaddog/artwork-creator-plugins/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/bzhmaddog/artwork-creator-plugins/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/bzhmaddog/artwork-creator-plugins/actions/workflows/github-code-scanning/codeql)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=bzhmaddog_artwork-creator-plugins&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=bzhmaddog_artwork-creator-plugins)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=bzhmaddog_artwork-creator-plugins&metric=coverage)](https://sonarcloud.io/component_measures?id=bzhmaddog_artwork-creator-plugins&metric=coverage)
+
 A plugin repository for [Artwork Creator](https://github.com/bzhmaddog/artwork-creator-app).
 
 `plugins.json` is the index the app reads: each plugin, its `latest` version, its versions, and for each version
