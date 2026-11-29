@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "artwork-plugin-sdk"
 version = "0.6.0"
-source = "git+https://github.com/bzhmaddog/artwork-creator-app?tag=v0.21.0#db85797ab82fe88e7f9e3d9df342cbf6202f37a6"
+source = "git+https://github.com/bzhmaddog/artwork-creator-app?tag=sdk-v0.6.0#db85797ab82fe88e7f9e3d9df342cbf6202f37a6"
 dependencies = [
  "serde",
  "serde_json",
@@ -14,7 +14,7 @@ dependencies = [
 [[package]]
 name = "artwork-plugin-sdk"
 version = "0.7.0"
-source = "git+https://github.com/bzhmaddog/artwork-creator-app?tag=v0.22.0#18075e25c2a62d49ffef1089e681a487b916950c"
+source = "git+https://github.com/bzhmaddog/artwork-creator-app?tag=sdk-v0.7.0#18075e25c2a62d49ffef1089e681a487b916950c"
 dependencies = [
  "serde",
  "serde_json",

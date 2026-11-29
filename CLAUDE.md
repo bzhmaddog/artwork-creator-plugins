@@ -10,7 +10,8 @@ docs/publishing.md describe everything in detail; the rules that matter most:
   `library` (Rust cdylib) or `python` (one script). A Python plugin's `version` and
   `script` are in `plugin.json`; a Rust plugin's version is in its `Cargo.toml`.
 - **A new Rust plugin** goes in `members` of the top `Cargo.toml` (no glob: CI checks
-  none is missing) and takes the SDK from the app's repository at a release tag. Moving to
+  none is missing) and takes the SDK from the app's repository at an SDK release tag
+  (`sdk-vX.Y.Z`, released apart from the app). Moving to
   a newer tag: change it, `cargo update -p artwork-plugin-sdk@<old version>`, `make check`.
   Never a `path` dependency (CI has only this repository): `make sdk-local` builds against
   the local app's SDK for this clone only (a `paths` override: `Cargo.lock` keeps the SDK

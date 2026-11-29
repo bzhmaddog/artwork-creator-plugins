@@ -27,7 +27,7 @@ Each plugin is a folder of `plugins/` named after its id, with a `plugin.json` m
 | `script` | Python only: the file to publish |
 
 A Rust plugin is also listed in the `members` of the workspace in the top `Cargo.toml`, and takes the
-plugin SDK in its own `Cargo.toml` from the Artwork Creator repository at a release tag, so each
+plugin SDK in its own `Cargo.toml` from the Artwork Creator repository at an SDK release tag (`sdk-vX.Y.Z`), so each
 plugin moves to a newer SDK on its own. Its ABI version is read from its SDK at release time. A Python plugin's dependencies stay in its own PEP 723
 block; the release copies them into the index as `dependencies`, so there's nothing to
 keep in step. `plugins/film-grain` is an example (numpy).

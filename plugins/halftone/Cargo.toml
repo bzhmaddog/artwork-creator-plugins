@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-# The plugin SDK at an app release tag: raise it on purpose, then
+# The plugin SDK at an SDK release tag (sdk-vX.Y.Z): raise it on purpose, then
 # `cargo update -p artwork-plugin-sdk@<old version>`. To build against the local SDK,
 # make sdk-local.
-artwork-plugin-sdk = { git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "v0.22.0" }
+artwork-plugin-sdk = { git = "https://github.com/bzhmaddog/artwork-creator-app", tag = "sdk-v0.7.0" }
