@@ -41,7 +41,8 @@
 #                     clone only (.cargo/config.toml); CI always takes GitHub's
 #   make sdk-github   back to the SDK from GitHub
 #   make tag PLUGIN=halftone MSG="Line screen added"
-#                     tag the plugin's current version for release (pushing it releases)
+#                     tag the plugin's current version for release (pushing it releases);
+#                     refuses when no released app meets its engines (UNRELEASED=1: anyway)
 #   make release PLUGIN=halftone MSG="Line screen added"
 #                     make tag, then push the tag: releases it
 #   make clean        remove build outputs
@@ -264,6 +265,8 @@ tag:
 	@test -n "$(PLUGIN)" || { echo 'usage: make tag PLUGIN=<folder in plugins/> MSG="<changes>"'; exit 1; }
 	@test -n "$(MSG)" || { echo 'MSG="<changes>" is needed: it becomes the version'"'"'s changes'; exit 1; }
 	@$(INDEX) validate
+	@# No released app would be offered it yet (an SDK or app that isn't out): UNRELEASED=1 tags it anyway.
+	@$(if $(UNRELEASED),,$(INDEX) offered $(PLUGIN) || { echo "release it once the app is out, or tag it anyway with UNRELEASED=1"; exit 1; })
 	@version=$$($(INDEX) version $(PLUGIN)) && tag="$(PLUGIN)-$$version" && \
 	  $(INDEX) resolve "$$tag" >/dev/null && \
 	  git tag -a "$$tag" -m "$(MSG)" && \

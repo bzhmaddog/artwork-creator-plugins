@@ -1,73 +1,76 @@
 """What the Python plugins' tests (plugins/*/test_*.py) share: loading a plugin's script,
-and images to run it on. The plugins run against artwork_plugin_sdk when it can be
-imported (the app's Python SDK), and otherwise against a small stand-in with the same
-names, enough for the plugins' code: an image is RGBA bytes, premultiplied, in
-image.pixels, and values are the parameters' values by key."""
+and images to run it on. Each plugin runs against the real artwork_plugin_sdk: the one of
+the oldest SDK its engines.sdk allows, downloaded once from its sdk-vX.Y.Z tag in the app's
+repository into .local/python-sdk/, as CI does; or, after make sdk-local, the local app's,
+like the Rust plugins."""
 
 import importlib.util
+import json
+import os
 import re
 import sys
-import types
+import tomllib
 import unittest
+import urllib.request
 from pathlib import Path
 
-from tests.repo import plugin_index
+from tests.repo import ROOT, plugin_index
+
+SDK_URL = "https://raw.githubusercontent.com/bzhmaddog/artwork-creator-app/sdk-v{version}/plugin-sdk/python/artwork_plugin_sdk.py"
+SDK_CACHE = ROOT / ".local" / "python-sdk"
 
 
-def stand_in_sdk():
-    sdk = types.ModuleType("artwork_plugin_sdk")
+def local_sdk():
+    """The Python SDK of the app checkout make sdk-local points at (.cargo/config.toml), or None."""
+    config = ROOT / ".cargo" / "config.toml"
+    if not config.is_file():
+        return None
+    for folder in tomllib.loads(config.read_text(encoding="utf-8")).get("paths", []):
+        sdk = Path(folder) / "python" / "artwork_plugin_sdk.py"
+        if sdk.is_file():
+            return sdk
+    return None
 
-    class Effect:
-        pass
 
-    class Generator:
-        pass
+def released_sdk(version):
+    """artwork_plugin_sdk.py of SDK version, from its sdk-vX.Y.Z tag, downloaded once."""
+    path = SDK_CACHE / f"sdk-v{version}" / "artwork_plugin_sdk.py"
+    if not path.is_file():
+        url = SDK_URL.format(version=version)
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                text = r.read()
+        except OSError as e:
+            raise RuntimeError(f"Python SDK {version} not found at {url} ({e}): is sdk-v{version} tagged?") from e
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(f"{path.name}.{os.getpid()}.part")
+        part.write_bytes(text)
+        part.replace(path)
+    return path
 
-    class Plugin:
-        def __init__(self, name, version, effects=(), generators=(), translations=None):
-            self.name, self.version = name, version
-            self.effects, self.generators = list(effects), list(generators)
-            self.translations = dict(translations or {})
 
-        def untranslated(self, language):
-            """The texts the catalog of `language` (its code, as given) lacks, as the SDK's."""
-            catalog = self.translations.get(language, {})
-            missing = []
-            for x in self.effects + self.generators:
-                texts = [x.name, getattr(x, "description", "")]
-                for p in x.params:
-                    texts += [p["label"], p.get("group")]
-                    if p["type"] == "choice":
-                        # The SDK's options, or the stand-in's (id, label) pairs.
-                        options = p.get("options") or [{"label": label} for _, label in p["args"][0]]
-                        texts += [o["label"] for o in options]
-                for text in texts:
-                    if text and not catalog.get(text) and text not in missing:
-                        missing.append(text)
-            return missing
+_modules: dict[Path, object] = {}
 
-    def param(kind):
-        # The keys the app reads, as the SDK gives them; the other arguments as passed.
-        return lambda id, label, *a, **kw: {"id": id, "label": label, "type": kind, "args": a, **kw}
 
-    def color(value):
-        """[r, g, b, a] from "#rrggbbaa"."""
-        return list(bytes.fromhex(value.lstrip("#")))
-
-    def seed_param(id, label, **kw):
-        return param("int")(id, label, 0, 2**31 - 1, 0, role="seed", **kw)
-
-    vars(sdk).update(Effect=Effect, Generator=Generator, Plugin=Plugin, color=color, seed_param=seed_param)
-    for kind in ("int", "float", "color", "choice", "bool"):
-        setattr(sdk, f"{kind}_param", param(kind))
-    return sdk
+def sdk_for(script):
+    """The SDK module a plugin's script runs against (see the module's docstring)."""
+    path = local_sdk()
+    if path is None:
+        manifest = json.loads((Path(script).parent / "plugin.json").read_text(encoding="utf-8"))
+        path = released_sdk(plugin_index.lower_bound(manifest["engines"]["sdk"]))
+    if path not in _modules:
+        spec = importlib.util.spec_from_file_location("artwork_plugin_sdk", path)
+        assert spec and spec.loader, path
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _modules[path] = module
+    return _modules[path]
 
 
 def load_plugin(path):
-    """The module of a plugin's script, with the SDK (or its stand-in) importable."""
-    if "artwork_plugin_sdk" not in sys.modules and importlib.util.find_spec("artwork_plugin_sdk") is None:
-        sys.modules["artwork_plugin_sdk"] = stand_in_sdk()
+    """The module of a plugin's script, with its SDK (sdk_for) importable."""
     path = Path(path)
+    sys.modules["artwork_plugin_sdk"] = sdk_for(path)
     spec = importlib.util.spec_from_file_location(f"plugin_{path.stem}", path)
     assert spec and spec.loader, path
     module = importlib.util.module_from_spec(spec)

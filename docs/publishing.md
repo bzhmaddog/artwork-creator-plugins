@@ -196,7 +196,9 @@ On GitHub, once, in the repository's settings:
    [Trying plugins before a release](#trying-plugins-before-a-release)).
 5. Add tests: a Rust plugin's go in its crate (`#[cfg(test)]`), a Python plugin's in a
    `test_<plugin>.py` next to its script (`tests/plugin_testing.py` has the helpers; the
-   release ships the script only).
+   release ships the script only). They run against the Python SDK at the `sdk-vX.Y.Z`
+   tag of the oldest version `engines.sdk` allows, so they fail when the plugin uses
+   something newer than it says.
 6. `make check`, then commit and push or open a pull request. CI runs the same checks
    and tests, and builds on Linux and Windows.
 7. Release it as below. The plugin shows up in `plugins.json` with its first release.
@@ -218,6 +220,8 @@ On GitHub, once, in the repository's settings:
    it. Apps up to 0.16 don't read `engines`, only the `min_app` the release writes from
    `engines.app`, so a Python plugin for an SDK newer than 0.3.0 also needs `engines.app`:
    at least the app release that ships that SDK (`make validate` fails without it).
+   `make tag` refuses a version that no released app meets the `engines` of (an SDK
+   or app not out yet: no one would be offered it); `UNRELEASED=1` tags it anyway.
 
    If the new version can't read what earlier versions saved (an effect's settings renamed
    or changed meaning, a generator removed), set `"compatible_from"` in `plugin.json` to the
@@ -373,7 +377,8 @@ make sdk-github    # back to the SDK from GitHub
 `make sdk-local` writes a `paths` override in `.cargo/config.toml`, which git ignores, so
 it is for this clone only: the `Cargo.toml` files keep their git dependency (`make validate`
 refuses a `path` one, which CI couldn't build, as it checks out this repository alone).
-Every build, test and `make serve` then uses the local SDK, while `Cargo.lock` keeps the
+Every build, test and `make serve` then uses the local SDK (the Python plugins' tests
+its `python/artwork_plugin_sdk.py`), while `Cargo.lock` keeps the
 SDK from GitHub at the plugins' tags, as CI builds it: it can be committed as it is. The
 local SDK may have another version than the tag's, but no dependency the tag's SDK hasn't
 (Cargo refuses the override then). The commit hook still checks that the staged
