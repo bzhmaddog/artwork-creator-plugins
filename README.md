@@ -114,3 +114,10 @@ says so when it's missing).
 
 The GitHub settings that publishing needs, once: see
 [Prerequisites > To publish](docs/publishing.md#to-publish).
+
+## License
+
+Everything in this repository (the plugins, `plugins.json`, the scripts and tests) is under
+the [MIT License](LICENSE), as each plugin's `license` field says. Rust plugins are built
+with the plugin SDK, which is under the app's license,
+[PolyForm Noncommercial 1.0.0](https://github.com/bzhmaddog/artwork-creator-app/blob/main/LICENSE).
