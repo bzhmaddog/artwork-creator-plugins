@@ -45,6 +45,9 @@ docs/publishing.md describe everything in detail; the rules that matter most:
   `Plugin(..., translations=...)`). Tests check that none is missing (a Rust plugin's own
   `untranslated` test, `tests/test_plugins.py` for Python). Needs plugin SDK 0.6.0.
 - **U.S. English** in code, comments and docs, as in the app.
+- **Secrets**: never read `.env` or `.envrc` files, in any folder: not with a file read,
+  `cat`, `grep`, `source` or any other command, not even in part. If a task needs a value
+  from one, ask the user.
 
 Before finishing, run `make check` (validate, lint with ruff and mypy, duplication within
 each plugin with jscpd, tests, clippy, `cargo fmt --check`); `make fmt` formats Python and Rust.
