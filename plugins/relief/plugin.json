@@ -1,0 +1,18 @@
+{
+  "id": "relief",
+  "name": "Relief",
+  "description": "Raised or sunken relief, lit from one direction",
+  "author": "bzhmaddog",
+  "homepage": "https://github.com/bzhmaddog/artwork-creator-plugins/tree/main/plugins/relief",
+  "license": "MIT",
+  "kind": "python",
+  "version": "1.0.0",
+  "script": "relief.py",
+  "engines": {
+    "app": ">=0.21.0",
+    "sdk": ">=0.6.0"
+  },
+  "effects": [
+    "Relief"
+  ]
+}
