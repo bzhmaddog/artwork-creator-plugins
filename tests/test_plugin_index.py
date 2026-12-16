@@ -682,8 +682,13 @@ class ValidateTest(RepoTestCase):
         self.assert_problem(
             "rusty: the fr-FR catalog has no translation of the plugin's description 'The rusty plugin'"
         )
-        self.write("plugins/demo/demo.py", with_translations('{"en-GB": {"The demo plugin": "The demo plugin"}}'))
-        self.assert_problem("demo: the en-GB catalog has no translation of the plugin's name 'Demo'")
+        self.write("plugins/demo/demo.py", with_translations('{"de-DE": {"The demo plugin": "Das Demo-Plugin"}}'))
+        self.assert_problem("demo: the de-DE catalog has no translation of the plugin's name 'Demo'")
+
+    def test_british_english_may_leave_the_manifest_s_texts_out(self):
+        # It gives only the texts it spells differently: the others are the code's.
+        self.write("plugins/demo/demo.py", with_translations('{"en-GB": {"Color": "Colour"}}'))
+        self.assertEqual(self.problems(), [])
 
     def test_locales_the_binary_doesn_t_ship(self):
         fr = {"Rusty": "Rouillé", "The rusty plugin": "L'extension rouillée"}

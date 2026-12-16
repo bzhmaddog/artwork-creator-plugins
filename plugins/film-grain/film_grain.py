@@ -67,18 +67,10 @@ TRANSLATIONS = {
         "Color": "Color",
         "Seed": "Seed",
     },
+    # Only the texts British English spells differently: the others show as in the code.
     "en-GB": {
         "Film grain effect: random noise, monochrome or color": "Film grain effect: random noise, monochrome or colour",
-        "Film grain": "Film grain",
-        "Random noise, like the grain of film (Python plugin using numpy)": (
-            "Random noise, like the grain of film (Python plugin using numpy)"
-        ),
-        "Amount": "Amount",
-        "Grain size": "Grain size",
-        "Grain": "Grain",
-        "Monochrome": "Monochrome",
         "Color": "Colour",
-        "Seed": "Seed",
     },
     "fr-FR": {
         "Film grain effect: random noise, monochrome or color": (

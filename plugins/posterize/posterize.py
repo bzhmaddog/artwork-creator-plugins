@@ -34,13 +34,12 @@ TRANSLATIONS = {
         ),
         "Levels": "Levels",
     },
+    # Only the texts British English spells differently: the others show as in the code.
     "en-GB": {
         "Reduce each color channel to a few levels": "Reduce each colour channel to a few levels",
-        "Posterize": "Posterize",
         "Reduce each color channel to a few levels (Python example plugin)": (
             "Reduce each colour channel to a few levels (Python example plugin)"
         ),
-        "Levels": "Levels",
     },
     "fr-FR": {
         "Reduce each color channel to a few levels": "Réduit chaque canal de couleur à quelques niveaux",

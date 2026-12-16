@@ -42,14 +42,10 @@ TRANSLATIONS = {
         "Red and green": "Red and green",
         "Green and blue": "Green and blue",
     },
+    # Only the texts British English spells differently: the others show as in the code.
     "en-GB": {
         "Swap two color channels of an image": "Swap two colour channels of an image",
-        "Swap channels": "Swap channels",
         "Swap two color channels (Python example plugin)": "Swap two colour channels (Python example plugin)",
-        "Swap": "Swap",
-        "Red and blue": "Red and blue",
-        "Red and green": "Red and green",
-        "Green and blue": "Green and blue",
     },
     "fr-FR": {
         "Swap two color channels of an image": "Échange deux canaux de couleur d'une image",

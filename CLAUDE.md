@@ -39,11 +39,14 @@ docs/publishing.md describe everything in detail; the rules that matter most:
   Pages workflow makes them daily with `scripts/app_versions.py`; nothing to add by hand.
 - **Trying before a release**: `make serve`, then add
   `http://127.0.0.1:8765/plugins.json` in the app's plugin manager.
-- **Translations**: every official plugin gives all its texts in `en-US`, `en-GB` and
-  `fr-FR`, each a complete catalog of the code's texts (Rust: `plugins/<id>/locales/<code>.json`
-  in `export_plugin!`'s `translations`; Python: a `TRANSLATIONS` dict passed to
+- **Translations**: every official plugin gives all its texts in `en-US` and `fr-FR`, each
+  a complete catalog of the code's texts (Rust: `plugins/<id>/locales/<code>.json` in
+  `export_plugin!`'s `translations`; Python: a `TRANSLATIONS` dict passed to
   `Plugin(..., translations=...)`). Tests check that none is missing (a Rust plugin's own
-  `untranslated` test, `tests/test_plugins.py` for Python). Needs plugin SDK 0.6.0.
+  `untranslated` test, `tests/test_plugins.py` for Python). `en-GB` holds only the texts
+  British English spells differently ("Colour"), none when there are none: a text it
+  leaves out shows as in the code. `tests/test_plugins.py` checks it has no others.
+  Needs plugin SDK 0.6.0.
 - **U.S. English** in code, comments and docs, as in the app.
 - **Secrets**: never read `.env` or `.envrc` files, in any folder: not with a file read,
   `cat`, `grep`, `source` or any other command, not even in part. If a task needs a value

@@ -79,6 +79,16 @@ class PluginsTest(unittest.TestCase):
                 plugin = load_plugin(folder / m["script"]).plugin
             except unittest.SkipTest:
                 continue
-            for language in ("en-US", "en-GB", "fr-FR"):
+            for language in ("en-US", "fr-FR"):
                 with self.subTest(plugin=folder.name, language=language):
                     self.assertEqual(plugin.untranslated(language), [])
+
+    def test_british_english_has_only_its_own_spellings(self):
+        # Of the code's texts (the complete U.S. English catalog), only those spelled
+        # otherwise: a text it leaves out shows as in the code (CLAUDE.md).
+        for folder in plugin_index.plugin_dirs():
+            catalogs = plugin_index.code_translations(folder, plugin_index.load_plugin(folder))
+            us, gb = catalogs.get("en-US", {}), catalogs.get("en-GB", {})
+            with self.subTest(plugin=folder.name):
+                self.assertEqual([text for text in gb if text not in us], [], "not a text of the code")
+                self.assertEqual([text for text, t in gb.items() if t == us[text]], [], "spelled as in en-US")
