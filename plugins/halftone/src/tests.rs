@@ -13,10 +13,11 @@ fn untranslated(catalog: &str) -> Vec<String> {
 }
 
 #[test]
-fn every_text_is_in_both_englishes_and_french() {
+/// U.S. English and French are complete; British English has only its own spellings,
+/// which tests/test_plugins.py checks.
+fn every_text_is_in_us_english_and_french() {
     for catalog in [
         include_str!("../locales/en-US.json"),
-        include_str!("../locales/en-GB.json"),
         include_str!("../locales/fr-FR.json"),
     ] {
         let missing = untranslated(catalog);

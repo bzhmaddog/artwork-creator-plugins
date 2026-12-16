@@ -295,11 +295,12 @@ def catalog_errors(folder, catalogs):
 
 def manifest_text_errors(folder, m, catalogs):
     """Where a catalog has no translation of the manifest's name or description: the index
-    would keep the English one for that language."""
+    would keep the English one for that language. Not for another English (en-GB), which
+    gives only the texts it spells differently."""
     return [
         f"{folder.name}: the {language} catalog has no translation of the plugin's {what} {m[what]!r}"
         for language, catalog in sorted(catalogs.items())
-        if isinstance(catalog, dict)
+        if isinstance(catalog, dict) and language.replace("_", "-").split("-")[0].lower() != "en"
         for what in ("name", "description")
         if m[what] not in catalog
     ]

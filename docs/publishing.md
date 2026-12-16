@@ -141,7 +141,10 @@ On GitHub, once, in the repository's settings:
    plugin for the texts of its language and shows those, the ones of the code where it has
    none. To translate them, give catalogs mapping texts of the code (names, descriptions,
    parameter labels, groups and choice labels; units are not translated) to a language's,
-   for `en-GB` and `fr-FR` (the app's other languages), complete or not:
+   for `en-GB` and `fr-FR` (the app's other languages), complete or not. `en-GB` needs only
+   the texts British English spells differently ("Colour" for "Color"): it shows the
+   others as in the code. The official plugins' `fr-FR` catalogs are complete, and their
+   `en-GB` ones hold only those texts (`tests/test_plugins.py` checks both):
    - **Rust**: `plugins/<id>/locales/fr-FR.json` and the like, passed to
      `export_plugin!(..., translations: [("fr-FR", include_str!("../locales/fr-FR.json")),
      ...])`, every file of `locales/` listed (`make validate` checks it); a test that `artwork_plugin_sdk::untranslated(..)` of each is empty tells
@@ -157,7 +160,8 @@ On GitHub, once, in the repository's settings:
    in `plugins.json` (those that differ from the English ones), so that the app shows
    them in its language in the plugin manager, and names a missing effect or generator in
    it before the plugin is installed. A text a catalog leaves out shows in English, but
-   `make validate` requires the `name` and `description` in each catalog there is.
+   `make validate` requires the `name` and `description` in each catalog there is, other
+   than an English one (`en-GB`).
 
    Translations need plugin SDK 0.6.0: a Rust plugin built with it has ABI version 3,
    which only apps from that SDK on load; a Python plugin needs `"sdk": ">=0.6.0"` and

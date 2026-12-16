@@ -146,28 +146,6 @@ TRANSLATIONS = {
         "Highlight": "Highlight",
         "Shadow": "Shadow",
     },
-    "en-GB": {
-        "Relief": "Relief",
-        "Raised or sunken relief, lit from one direction": "Raised or sunken relief, lit from one direction",
-        "Lights a layer as raised or sunken, from its edges or its brightness": (
-            "Lights a layer as raised or sunken, from its edges or its brightness"
-        ),
-        "Shape": "Shape",
-        "Light": "Light",
-        "Source": "Source",
-        "Edges": "Edges",
-        "Brightness": "Brightness",
-        "Style": "Style",
-        "Raised": "Raised",
-        "Sunken": "Sunken",
-        "Depth": "Depth",
-        "Size": "Size",
-        "Softness": "Softness",
-        "Angle": "Angle",
-        "Height": "Height",
-        "Highlight": "Highlight",
-        "Shadow": "Shadow",
-    },
     "fr-FR": {
         "Relief": "Relief",
         "Raised or sunken relief, lit from one direction": "Relief en saillie ou en creux, éclairé d'un côté",
