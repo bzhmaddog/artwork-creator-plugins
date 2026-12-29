@@ -282,9 +282,9 @@ server instead of a GitHub Release. Nothing needs to be committed, tagged or pus
 make serve        # http://127.0.0.1:8765/plugins.json, Ctrl+C to stop
 ```
 
-In the app's plugin manager, *Repositories* tab, add `http://127.0.0.1:8765/plugins.json`
-(the app takes an `http://` address only for this machine), then install or update from
-the *Plugins* tab.
+In the app, *Edit > Preferences*, *Plugin repositories* tab, add
+`http://127.0.0.1:8765/plugins.json` (the app takes an `http://` address only for this
+machine), then install or update from the plugin manager.
 
 - Every fetch of the list reads the manifests, rebuilds the Rust plugins (`cargo build`, a
   no-op when nothing changed) and hashes the files again, so an edit or a version bump shows
