@@ -38,7 +38,7 @@ docs/publishing.md describe everything in detail; the rules that matter most:
 - **The plugin page's app versions** (`apps.json`) come from the app's release tags: the
   Pages workflow makes them daily with `scripts/app_versions.py`; nothing to add by hand.
 - **Trying before a release**: `make serve`, then add
-  `http://127.0.0.1:8765/plugins.json` in the app's plugin manager.
+  `http://127.0.0.1:8765/plugins.json` in the app's Preferences, Plugin repositories.
 - **Translations**: every official plugin gives all its texts in `en-US` and `fr-FR`, each
   a complete catalog of the code's texts (Rust: `plugins/<id>/locales/<code>.json` in
   `export_plugin!`'s `translations`; Python: a `TRANSLATIONS` dict passed to
